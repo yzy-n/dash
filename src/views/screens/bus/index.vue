@@ -657,6 +657,20 @@ const applyRoadWarningSummary = (rawPayload: any) => {
 
   busData.roadCloseList = mappedRows.map(({ __status, __startDate, __endDate, ...rest }) => rest)
 
+  // 顶部统计优先取接口返回的三个计数字段，缺失时再按起止时间本地计算兜底
+  const pendingCount = toNumber(summary?.notStartedCount)
+  const processingCount = toNumber(summary?.inProgressCount)
+  const finishedCount = toNumber(summary?.completedCount)
+
+  if (pendingCount !== undefined || processingCount !== undefined || finishedCount !== undefined) {
+    busData.roadCloseSummary = {
+      pending: pendingCount ?? 0,
+      processing: processingCount ?? 0,
+      finished: finishedCount ?? 0
+    }
+    return
+  }
+
   const current = new Date()
   busData.roadCloseSummary = mappedRows.reduce(
     (acc, row) => {
@@ -703,11 +717,12 @@ const applyCongestionSummary = (rawPayload: any) => {
 
   const mappedRows = roadWarnings
     .map((item: any) => {
-      const pos = toEllipsis(
-        item?.roadName ?? item?.pos ?? item?.position ?? item?.road ?? item?.name,
-        12
-      )
-      if (!pos) return null
+      // pos 用于列表展示（超长省略），fullPos 保留全文给 tooltip
+      const fullPos = toStringValue(
+        item?.roadName ?? item?.pos ?? item?.position ?? item?.road ?? item?.name
+      ).trim()
+      if (!fullPos) return null
+      const pos = toEllipsis(fullPos, 12)
 
       const roadStatus = toStringValue(item?.roadStatus ?? item?.status ?? item?.grade)
       const level =
@@ -732,9 +747,15 @@ const applyCongestionSummary = (rawPayload: any) => {
         ? formatRoadDate(endDate)
         : toStringValue(item?.endTime ?? item?.end ?? '')
 
-      return { pos, level, start, end }
+      return { pos, fullPos, level, start, end }
     })
-    .filter(Boolean) as Array<{ pos: string; level: string; start: string; end: string }>
+    .filter(Boolean) as Array<{
+    pos: string
+    fullPos: string
+    level: string
+    start: string
+    end: string
+  }>
 
   busData.congestionList = mappedRows
 
@@ -749,7 +770,19 @@ const applyCongestionSummary = (rawPayload: any) => {
     { severe: 0, moderate: 0, light: 0 }
   )
 
-  busData.congestionSummary = computed
+  // 顶部统计优先取接口返回的三个计数字段，缺失时再按拥堵状态本地计算兜底
+  const severeCount = toNumber(summary?.severeCount)
+  const moderateCount = toNumber(summary?.moderateCount)
+  const mildCount = toNumber(summary?.mildCount)
+
+  busData.congestionSummary =
+    severeCount !== undefined || moderateCount !== undefined || mildCount !== undefined
+      ? {
+          severe: severeCount ?? 0,
+          moderate: moderateCount ?? 0,
+          light: mildCount ?? 0
+        }
+      : computed
 }
 
 const loadCongestion = async () => {

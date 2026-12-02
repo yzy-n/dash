@@ -313,8 +313,8 @@ interface MarriageRow {
   divorceRate: number
 }
 
-const marryDateOptions = ['2021', '2020', '2019', '2018', '2017']
-const dateHeat = ref<string>('2021')
+const marryDateOptions = ref<string[]>(['2022年统计数据'])
+const dateHeat = ref<string>('2022年统计数据')
 const marryData = ref<MarriageRow[]>([])
 
 const fetchMaritalStatus = async () => {
@@ -333,6 +333,16 @@ const fetchMaritalStatus = async () => {
 
     mapped.sort((a, b) => Number(a.year) - Number(b.year))
     marryData.value = mapped
+
+    // 时间下拉选项使用接口返回值（兼容 souseDate 不在 options 内的情况）
+    const options: string[] = res?.data?.summary?.timeOptions ?? res?.summary?.timeOptions ?? []
+    if (options.length) {
+      marryDateOptions.value = options
+      const souseDate = res?.data?.summary?.souseDate ?? res?.summary?.souseDate ?? ''
+      if (!options.includes(dateHeat.value)) {
+        dateHeat.value = options.includes(souseDate) ? souseDate : options[0]
+      }
+    }
   } catch (e) {
     console.error('婚姻情况查询失败', e)
     marryData.value = []

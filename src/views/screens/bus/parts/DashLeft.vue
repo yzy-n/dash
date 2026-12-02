@@ -142,9 +142,28 @@ const currentParkingChart = computed(() => {
       </div>
       <!-- 拥堵列表 -->
       <div class="congest-list">
-        <div class="congest-item" v-for="item in data.congestionList" :key="item.pos">
+        <div
+          class="congest-item"
+          v-for="(item, index) in data.congestionList"
+          :key="`${item.pos}-${index}`"
+        >
           <div class="warning-light-icon">🚨</div>
-          <span>· 拥堵位置：{{ item.pos }}</span>
+          <el-tooltip
+            :content="item.fullPos"
+            placement="top"
+            effect="dark"
+            :show-after="120"
+            :offset="16"
+            :disabled="!item.fullPos || item.fullPos === item.pos"
+            :popper-style="{
+              fontSize: '30px',
+              lineHeight: '1.45',
+              maxWidth: '1100px',
+              padding: '14px 20px'
+            }"
+          >
+            <span class="congest-pos">· 拥堵位置：{{ item.pos }}</span>
+          </el-tooltip>
           <span
             >· 拥堵级别：<span class="level-tag">{{ item.level }}</span></span
           >
@@ -488,6 +507,14 @@ const currentParkingChart = computed(() => {
   font-size: 32px; /* 文字放大 26→32px */
   color: rgba(220, 240, 255, 0.9);
   gap: 10px; /* 列之间间距缩小 */
+}
+
+/* 拥堵位置过长时单行省略，悬浮 tooltip 查看全文 */
+.congest-pos {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* 缩小CSS警灯尺寸 */

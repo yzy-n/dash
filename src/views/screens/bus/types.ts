@@ -24,7 +24,10 @@ export type BusRoadCloseRow = {
 }
 
 export type BusCongestionRow = {
+  /** 列表展示用（超长会省略） */
   pos: string
+  /** 完整拥堵位置，用于 tooltip */
+  fullPos: string
   level: string
   start: string
   end: string
