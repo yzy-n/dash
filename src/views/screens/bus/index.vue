@@ -612,10 +612,9 @@ const applyRoadWarningSummary = (rawPayload: any) => {
         item?.startPoint ?? item?.beginPoint ?? item?.from ?? item?.startName ?? '',
         12
       )
-      const endPoint = toEllipsis(
-        item?.endPoint ?? item?.finishPoint ?? item?.to ?? item?.endName ?? '',
-        12
-      )
+      const endPoint = toStringValue(
+        item?.endPoint ?? item?.finishPoint ?? item?.to ?? item?.endName ?? ''
+      ).trim()
       const normalizedPoints =
         startPoint || endPoint ? { startPoint, endPoint } : splitSection(section)
       const startRaw = item?.startTime ?? item?.start ?? item?.beginTime
@@ -717,12 +716,11 @@ const applyCongestionSummary = (rawPayload: any) => {
 
   const mappedRows = roadWarnings
     .map((item: any) => {
-      // pos 用于列表展示（超长省略），fullPos 保留全文给 tooltip
-      const fullPos = toStringValue(
+      // 列宽已加宽，位置直接显示全文，不再截断
+      const pos = toStringValue(
         item?.roadName ?? item?.pos ?? item?.position ?? item?.road ?? item?.name
       ).trim()
-      if (!fullPos) return null
-      const pos = toEllipsis(fullPos, 12)
+      if (!pos) return null
 
       const roadStatus = toStringValue(item?.roadStatus ?? item?.status ?? item?.grade)
       const level =
@@ -734,28 +732,16 @@ const applyCongestionSummary = (rawPayload: any) => {
               ? '轻度拥堵'
               : toStringValue(item?.level ?? item?.congestionLevel ?? roadStatus)
 
-      const startDate = parseRoadDate(
-        item?.startTime ?? item?.start ?? item?.beginTime ?? item?.startAt
-      )
-      const endDate = parseRoadDate(
+      const startDate = item.startTime
+      const start = startDate
+      // 预计缓解时间展示接口返回的完整时间
+      const end = toStringValue(
         item?.endTime ?? item?.end ?? item?.finishTime ?? item?.relieveTime ?? item?.estimateEndTime
       )
-      const start = startDate
-        ? formatRoadDate(startDate)
-        : toStringValue(item?.startTime ?? item?.start ?? '')
-      const end = endDate
-        ? formatRoadDate(endDate)
-        : toStringValue(item?.endTime ?? item?.end ?? '')
 
-      return { pos, fullPos, level, start, end }
+      return { pos, level, start, end }
     })
-    .filter(Boolean) as Array<{
-    pos: string
-    fullPos: string
-    level: string
-    start: string
-    end: string
-  }>
+    .filter(Boolean) as Array<{ pos: string; level: string; start: string; end: string }>
 
   busData.congestionList = mappedRows
 

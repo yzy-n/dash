@@ -148,22 +148,7 @@ const currentParkingChart = computed(() => {
           :key="`${item.pos}-${index}`"
         >
           <div class="warning-light-icon">🚨</div>
-          <el-tooltip
-            :content="item.fullPos"
-            placement="top"
-            effect="dark"
-            :show-after="120"
-            :offset="16"
-            :disabled="!item.fullPos || item.fullPos === item.pos"
-            :popper-style="{
-              fontSize: '30px',
-              lineHeight: '1.45',
-              maxWidth: '1100px',
-              padding: '14px 20px'
-            }"
-          >
-            <span class="congest-pos">· 拥堵位置：{{ item.pos }}</span>
-          </el-tooltip>
+          <span class="congest-pos">· 拥堵位置：{{ item.pos }}</span>
           <span
             >· 拥堵级别：<span class="level-tag">{{ item.level }}</span></span
           >
@@ -499,7 +484,7 @@ const currentParkingChart = computed(() => {
 /* 单行布局：压缩图标列宽度，放大字体 */
 .congest-item {
   display: grid;
-  grid-template-columns: 48px 1fr 1fr 1fr 1fr; /* 图标列60→48px缩小 */
+  grid-template-columns: 48px 2fr 1fr 1fr 1fr; /* 图标列60→48px缩小 */
   align-items: center;
   padding: 62px 16px; /* 缩小上下内边距 */
   background: rgba(4, 22, 60, 0.55);
@@ -509,12 +494,9 @@ const currentParkingChart = computed(() => {
   gap: 10px; /* 列之间间距缩小 */
 }
 
-/* 拥堵位置过长时单行省略，悬浮 tooltip 查看全文 */
+/* 拥堵位置列已加宽，直接展示全文 */
 .congest-pos {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  min-width: 1500px;
 }
 
 /* 缩小CSS警灯尺寸 */
