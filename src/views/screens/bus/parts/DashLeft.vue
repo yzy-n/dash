@@ -102,22 +102,24 @@ const currentParkingChart = computed(() => {
           >处
         </div>
       </div>
-      <!-- 道路表格 -->
+      <!-- 道路表格：表头固定，仅内容区滚动 -->
       <div class="table-wrap">
         <div class="table-row head">
           <span>道路名称</span>
           <span>封闭路段</span>
           <span>起止时间</span>
         </div>
-        <div class="table-row" v-for="item in data.roadCloseList" :key="item.roadName">
-          <span>{{ item.roadName }}</span>
-          <span>{{ item.startPoint }} - {{ item.endPoint }}</span>
-          <span>{{ item.time }}</span>
-        </div>
-        <div v-if="!data.roadCloseList.length" class="table-row">
-          <span>暂无数据</span>
-          <span></span>
-          <span></span>
+        <div class="table-body">
+          <div class="table-row" v-for="item in data.roadCloseList" :key="item.roadName">
+            <span>{{ item.roadName }}</span>
+            <span>{{ item.startPoint }} - {{ item.endPoint }}</span>
+            <span>{{ item.time }}</span>
+          </div>
+          <div v-if="!data.roadCloseList.length" class="table-row">
+            <span>暂无数据</span>
+            <span></span>
+            <span></span>
+          </div>
         </div>
       </div>
     </div>
@@ -445,16 +447,58 @@ const currentParkingChart = computed(() => {
   text-shadow: 0 0 8px #ffdd2280;
 }
 
-/* 表格通用 */
+/* 表格：表头固定，内容区独立滚动 */
 .table-wrap {
   flex: 1;
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 10px;
   min-height: 0;
-  overflow: auto;
+  overflow: hidden;
   max-height: 590px;
 }
+
+/* 表头在滚动区之外，右侧补 8px 与内容区预留的滚动条宽度对齐 */
+.table-row.head {
+  flex: none;
+  padding-right: 22px;
+  background: rgba(20, 30, 75, 0.55);
+  border-color: rgba(89, 194, 255, 0.28);
+  font-weight: bold;
+  color: rgba(234, 240, 255, 0.95);
+}
+
+/* 内容滚动区 */
+.table-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* 预留滚动条位置，保证表头与内容列上下对齐 */
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(78, 184, 255, 0.55) rgba(10, 40, 90, 0.35);
+}
+.table-body::-webkit-scrollbar {
+  width: 8px;
+}
+.table-body::-webkit-scrollbar-track {
+  background: rgba(10, 40, 90, 0.35);
+  border-radius: 4px;
+}
+.table-body::-webkit-scrollbar-thumb {
+  background: rgba(78, 184, 255, 0.55);
+  border-radius: 4px;
+}
+.table-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(78, 184, 255, 0.85);
+}
+
 .table-row {
+  flex: none;
   display: grid;
   grid-template-columns: 1fr 1.6fr 0.8fr;
   align-items: center;
@@ -462,11 +506,6 @@ const currentParkingChart = computed(() => {
   background: rgba(6, 18, 48, 0.58);
   border: 1px solid rgba(89, 194, 255, 0.12);
   font-size: 32px;
-}
-.table-row.head {
-  background: rgba(20, 30, 75, 0.55);
-  font-weight: bold;
-  color: rgba(234, 240, 255, 0.95);
 }
 
 /* 拥堵分析 */

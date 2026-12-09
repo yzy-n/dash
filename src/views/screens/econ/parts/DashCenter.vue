@@ -18,7 +18,11 @@
         <div class="main-card-num">
           {{ volumeForeignTrade.amount }} <span class="unit">亿元</span>
         </div>
-        <div class="main-card-rate">{{ volumeForeignTrade.yearOnYearGrowth }}%↑</div>
+        <div class="main-card-rate" :class="{ down: isDown(volumeForeignTrade.yearOnYearGrowth) }">
+          {{ volumeForeignTrade.yearOnYearGrowth }}%{{
+            isDown(volumeForeignTrade.yearOnYearGrowth) ? '↓' : '↑'
+          }}
+        </div>
       </div>
 
       <!-- 预算收入（接口驱动） -->
@@ -26,9 +30,9 @@
         <div class="time">{{ fiscalRevenue.quarter }}</div>
         <div class="label">预算收入</div>
         <div class="num">{{ fiscalRevenue.amount }} <span class="unit">亿元</span></div>
-        <div class="rate" :class="{ red: Number(fiscalRevenue.yearOnYearGrowth) < 0 }">
+        <div class="rate" :class="{ down: isDown(fiscalRevenue.yearOnYearGrowth) }">
           {{ fiscalRevenue.yearOnYearGrowth }}%{{
-            Number(fiscalRevenue.yearOnYearGrowth) < 0 ? '↓' : '↑'
+            isDown(fiscalRevenue.yearOnYearGrowth) ? '↓' : '↑'
           }}
         </div>
       </div>
@@ -38,10 +42,8 @@
         <div class="time">{{ taxRevenue.quarter }}</div>
         <div class="label">税收收入</div>
         <div class="num">{{ taxRevenue.amount }} <span class="unit">亿元</span></div>
-        <div class="rate" :class="{ red: Number(taxRevenue.yearOnYearGrowth) < 0 }">
-          {{ taxRevenue.yearOnYearGrowth }}%{{
-            Number(taxRevenue.yearOnYearGrowth) < 0 ? '↓' : '↑'
-          }}
+        <div class="rate" :class="{ down: isDown(taxRevenue.yearOnYearGrowth) }">
+          {{ taxRevenue.yearOnYearGrowth }}%{{ isDown(taxRevenue.yearOnYearGrowth) ? '↓' : '↑' }}
         </div>
       </div>
 
@@ -50,8 +52,8 @@
         <div class="time">{{ gdpData.quarter }}</div>
         <div class="label">GDP</div>
         <div class="num">{{ gdpData.amount }} <span class="unit">亿元</span></div>
-        <div class="rate" :class="{ red: Number(gdpData.yearOnYearGrowth) < 0 }">
-          {{ gdpData.yearOnYearGrowth }}%{{ Number(gdpData.yearOnYearGrowth) < 0 ? '↓' : '↑' }}
+        <div class="rate" :class="{ down: isDown(gdpData.yearOnYearGrowth) }">
+          {{ gdpData.yearOnYearGrowth }}%{{ isDown(gdpData.yearOnYearGrowth) ? '↓' : '↑' }}
         </div>
       </div>
 
@@ -60,14 +62,18 @@
         <div class="time">{{ urbanIncome.quarter }}</div>
         <div class="label">城市居民人均收入</div>
         <div class="num">{{ urbanIncome.amount }} <span class="unit">元</span></div>
-        <div class="rate red">{{ urbanIncome.yearOnYearGrowth }}%↑</div>
+        <div class="rate" :class="{ down: isDown(urbanIncome.yearOnYearGrowth) }">
+          {{ urbanIncome.yearOnYearGrowth }}%{{ isDown(urbanIncome.yearOnYearGrowth) ? '↓' : '↑' }}
+        </div>
       </div>
 
       <div class="bubble b5">
         <div class="time">{{ ruralIncome.quarter }}</div>
         <div class="label">农村居民人均收入</div>
         <div class="num">{{ ruralIncome.amount }} <span class="unit">元</span></div>
-        <div class="rate red">{{ ruralIncome.yearOnYearGrowth }}%↑</div>
+        <div class="rate" :class="{ down: isDown(ruralIncome.yearOnYearGrowth) }">
+          {{ ruralIncome.yearOnYearGrowth }}%{{ isDown(ruralIncome.yearOnYearGrowth) ? '↓' : '↑' }}
+        </div>
       </div>
     </div>
   </div>
@@ -89,6 +95,9 @@ import {
 const mapRef = ref<HTMLElement | null>(null)
 let chartInstance: echarts.ECharts | null = null
 const techTexture = ref<HTMLCanvasElement | null>(null)
+
+/** 同比涨跌：上升=红 + ↑，下降=绿 + ↓ */
+const isDown = (value: unknown) => Number(value) < 0
 
 /* =========================================================
    通用：兼容多种解包层级
@@ -612,6 +621,12 @@ onBeforeUnmount(() => {
 
 .main-card-rate {
   font-size: 40px;
+  /* 上升：红 + ↑ */
+  color: #ff5252;
+}
+
+.main-card-rate.down {
+  /* 下降：绿 + ↓ */
   color: #4cff70;
 }
 
@@ -655,11 +670,13 @@ onBeforeUnmount(() => {
 
 .bubble .rate {
   font-size: 32px;
-  color: #4cff70;
+  /* 上升：红 + ↑ */
+  color: #ff5252;
 }
 
-.bubble .rate.red {
-  color: #ff5252;
+.bubble .rate.down {
+  /* 下降：绿 + ↓ */
+  color: #4cff70;
 }
 
 .b1 {

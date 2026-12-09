@@ -187,6 +187,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch, onMounted } from 'vue'
+import * as echarts from 'echarts'
 import {
   getNaturalgas,
   getWaterboard,
@@ -618,6 +619,25 @@ type AedItem = {
 
 const aedList = ref<AedItem[]>([])
 
+// 鞍山地图：作为 AED 分布图的底图
+const mapReady = ref(false)
+
+const loadAnshanMap = async () => {
+  if (echarts.getMap('anshan')) {
+    mapReady.value = true
+    return
+  }
+  try {
+    const url = `${import.meta.env.BASE_URL}geo/anshan.geojson`
+    const geoJson = await fetch(url).then((res) => res.json())
+    echarts.registerMap('anshan', geoJson)
+    mapReady.value = true
+  } catch (e) {
+    console.error('鞍山地图加载失败', e)
+    mapReady.value = false
+  }
+}
+
 // 归一化经纬度：确保第一个是经度（~122-124），第二个是纬度（~40-42）
 function normalizeLngLat(lng: number, lat: number): [number, number] {
   // 鞍山经度大约 122-124，纬度大约 40-42
@@ -648,6 +668,23 @@ const fetchAedData = async () => {
 }
 
 const aedOption = computed(() => {
+  if (!mapReady.value) {
+    return {
+      backgroundColor: 'transparent',
+      graphic: {
+        type: 'text',
+        left: 'center',
+        top: 'middle',
+        style: {
+          text: '地图加载中...',
+          fill: 'rgba(214, 238, 255, 0.7)',
+          fontSize: 28,
+          fontWeight: 800
+        }
+      }
+    }
+  }
+
   const points = aedList.value.map((item) => ({
     value: [item.lng, item.lat],
     name: item.putPlace,
@@ -659,7 +696,26 @@ const aedOption = computed(() => {
 
   return {
     backgroundColor: 'transparent',
-    grid: { left: 30, right: 30, top: 20, bottom: 20 },
+    // 鞍山底图，作为散点背景
+    geo: {
+      map: 'anshan',
+      roam: false,
+      silent: true,
+      zoom: 1.05,
+      itemStyle: {
+        areaColor: 'rgba(18, 76, 148, 0.55)',
+        borderColor: 'rgba(84, 200, 255, 0.85)',
+        borderWidth: 1,
+        shadowColor: 'rgba(0, 140, 255, 0.45)',
+        shadowBlur: 14,
+        shadowOffsetX: 2,
+        shadowOffsetY: 4
+      },
+      emphasis: {
+        disabled: true
+      },
+      label: { show: false }
+    },
     tooltip: {
       trigger: 'item',
       backgroundColor: 'rgba(6, 18, 48, 0.92)',
@@ -678,24 +734,12 @@ const aedOption = computed(() => {
         `
       }
     },
-    xAxis: {
-      type: 'value',
-      min: 122.5,
-      max: 123.3,
-      show: false
-    },
-    yAxis: {
-      type: 'value',
-      min: 40.8,
-      max: 41.3,
-      show: false
-    },
     series: [
       {
         type: 'scatter',
-        coordinateSystem: 'cartesian2d',
+        coordinateSystem: 'geo',
         data: points,
-        symbolSize: 12,
+        symbolSize: 14,
         itemStyle: {
           color: '#ff3b3b',
           shadowBlur: 14,
@@ -713,6 +757,7 @@ const aedOption = computed(() => {
 // 生命周期
 // ============================================================
 onMounted(() => {
+  loadAnshanMap()
   fetchGasData()
   fetchWaterData()
   fetchTowerData()

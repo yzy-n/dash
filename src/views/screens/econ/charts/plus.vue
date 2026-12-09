@@ -27,6 +27,15 @@ const option = computed(() => {
   const xAxisData = chartData.value.map((item) => item.name)
   const seriesData = chartData.value.map((item) => item.value)
 
+  // 纵轴范围按实际数据计算；有负值时向下扩展，避免被 min:0 截掉
+  const nums = seriesData.filter((v) => Number.isFinite(v)) as number[]
+  const dataMin = nums.length ? Math.min(...nums) : 0
+  const dataMax = nums.length ? Math.max(...nums) : 0
+  const hasNegative = nums.some((v) => v < 0)
+  const span = Math.max(dataMax - dataMin, 1)
+  const yMin = hasNegative ? Math.floor(dataMin - span * 0.15) : 0
+  const yMax = Math.ceil(Math.max(dataMax, 0) + span * 0.15)
+
   const opt = {
     backgroundColor: 'transparent',
     tooltip: {
@@ -62,9 +71,8 @@ const option = computed(() => {
       splitLine: {
         lineStyle: { color: 'rgba(120, 200, 255, 0.2)' }
       },
-      min: 0,
-      max: 150,
-      interval: 30,
+      min: yMin,
+      max: yMax,
       axisLabel: { color: 'rgba(214, 238, 255, 0.6)', fontSize: 28 },
       axisLine: { show: false }
     },
@@ -81,6 +89,14 @@ const option = computed(() => {
         },
         itemStyle: {
           color: '#b14cff'
+        },
+        // 0 轴基准线，负值区间看得更清楚
+        markLine: {
+          silent: true,
+          symbol: 'none',
+          data: [{ yAxis: 0 }],
+          lineStyle: { color: 'rgba(140, 210, 255, 0.55)', width: 1, type: 'dashed' },
+          label: { show: false }
         },
         data: seriesData
       }
