@@ -722,13 +722,13 @@ const applyCongestionSummary = (rawPayload: any) => {
       ).trim()
       if (!pos) return null
 
-      const roadStatus = toStringValue(item?.roadStatus ?? item?.status ?? item?.grade)
+      const roadStatus = toStringValue(item?.congestionLevel)
       const level =
-        roadStatus === '3'
+        roadStatus === '严重'
           ? '严重拥堵'
-          : roadStatus === '2'
+          : roadStatus === '中度'
             ? '中度拥堵'
-            : roadStatus === '1'
+            : roadStatus === '轻度'
               ? '轻度拥堵'
               : toStringValue(item?.level ?? item?.congestionLevel ?? roadStatus)
 
